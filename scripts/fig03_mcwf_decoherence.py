@@ -79,7 +79,7 @@ def mcwf_stats():
 
     # Build figure with independent subgrids for top curves and bottom Wigner snapshots
     fig = plt.figure(figsize=(16, 8.6))
-    outer = fig.add_gridspec(2, 1, height_ratios=[1.0, 1.05], hspace=0.34)
+    outer = fig.add_gridspec(2, 1, height_ratios=[1.0, 1.05], hspace=0.15)
     gs_top = outer[0].subgridspec(1, 3, wspace=0.28)
     gs_bot = outer[1].subgridspec(1, 4, wspace=0.38)
 
