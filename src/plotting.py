@@ -4,21 +4,25 @@ import qutip as qt
 import matplotlib.pyplot as plt
 
 
-def plot_wigner(state, ax=None, lim=5.0, n=200, title=None):
+def plot_wigner(state, ax=None, lim=5.0, n=200, title=None, vmax=None):
     xvec = np.linspace(-lim, lim, n)
     W = qt.wigner(state, xvec, xvec)
     ax = ax or plt.gca()
-    vmax = np.abs(W).max()
-    im = ax.contourf(xvec, xvec, W, 100, cmap="RdBu_r", vmin=-vmax, vmax=vmax)
+    vmax = np.abs(W).max() if vmax is None else vmax
+    levels = np.linspace(-vmax, vmax, 100)
+
+    im = ax.contourf(
+        xvec, xvec, W, levels,
+        cmap="RdBu_r",
+        vmin=-vmax,
+        vmax=vmax,
+    )
     ax.set_xlabel("Re(α)")
     ax.set_ylabel("Im(α)")
     ax.set_aspect("equal")
     if title:
         ax.set_title(title)
     return im
-
-
-
 
 
 def plot_results(times, purities, means, parities, path):
@@ -52,12 +56,8 @@ def plot_results(times, purities, means, parities, path):
     plt.savefig(path, dpi=150)
 
 
-def plot_convergence(N_traj_values, mean_errors, std_errors, path):
+def plot_convergence(N_traj_values, mean_errors, std_errors, path, title="MCWF convergence"):
     """Plot the MCWF convergence error against the number of trajectories."""
-
-    import numpy as np
-    import matplotlib.pyplot as plt
-
     N_traj_values = np.asarray(N_traj_values)
     mean_errors = np.asarray(mean_errors)
     std_errors = np.asarray(std_errors)
@@ -93,7 +93,7 @@ def plot_convergence(N_traj_values, mean_errors, std_errors, path):
         '--',
         color='tab:orange',
         linewidth=2,
-        label=r'$O(M^{-1/2})$'
+        label=r'$O(N_{\mathrm{traj}}^{-1/2})$'
     )
 
     # Logarithmic axes
@@ -103,14 +103,10 @@ def plot_convergence(N_traj_values, mean_errors, std_errors, path):
     # Labels and title
     ax.set_xlabel('Number of MCWF trajectories', fontsize=12)
     ax.set_ylabel('Mean Frobenius error', fontsize=12)
-    ax.set_title('MCWF convergence', fontsize=14)
-
-    # Grid
-    ax.grid(True, which='major', color='gray', alpha=0.4)
-    ax.grid(True, which='minor', color='gray', alpha=0.15)
+    ax.set_title(title, fontsize=14)
 
     # Legend
-    ax.legend(frameon=True, fontsize=10)
+    ax.legend(frameon=False, fontsize=10)
 
     fig.tight_layout()
     fig.savefig(path, dpi=300, bbox_inches='tight')
