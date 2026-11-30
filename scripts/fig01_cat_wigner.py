@@ -65,7 +65,7 @@ def plot_cat_wigner():
     plt.title("Wigner function of the cat state")
     plt.savefig("results/figures/single_mode_state.png")
 
-def plot_coherent_wigner(alpha=DEFAULT_ALPHA, lim=5.0, n_pts=300):
+def plot_coherent_wigner(alpha=DEFAULT_ALPHA, lim=np.sqrt(2) * abs(alpha) + 3, n_pts=300):
     coh = coherent_state(alpha, N_CUT)
     fig, ax = plt.subplots(figsize=(6, 5))
     im = plot_wigner(coh, ax=ax, lim=lim, n=n_pts, title=rf"Wigner Function of Coherent State $|\alpha={alpha}\rangle$")
@@ -205,8 +205,8 @@ def plot_wigner_3d_wave(alpha=DEFAULT_ALPHA, parity=DEFAULT_PARITY, N=N_CUT, lim
     
     # Customize viewing angle and labels
     ax.view_init(elev=elev, azim=azim)
-    ax.set_xlabel(r"$\mathrm{Re}(\alpha)$", labelpad=8, fontsize=13)
-    ax.set_ylabel(r"$\mathrm{Im}(\alpha)$", labelpad=8, fontsize=13)
+    ax.set_xlabel(r"x", labelpad=8, fontsize=13)
+    ax.set_ylabel(r"p", labelpad=8, fontsize=13)
     ax.set_zlabel(r"$W(x, p)$", labelpad=8, fontsize=13)
     
     if standalone:
@@ -256,7 +256,65 @@ def plot_wigner_3d_alphas(azim=-75):
     fig.savefig(out, dpi=200)
     print(f"Saved series of 3D Wigner plots for different alphas to: {out}")
 
+def plot_coherent_wigner_3d(alpha=DEFAULT_ALPHA, lim=None, n_pts=200):
+    if lim is None:
+        lim = np.sqrt(2) * abs(alpha) + 3
+
+    xvec = np.linspace(-lim, lim, n_pts)
+    pvec = np.linspace(-lim, lim, n_pts)
+    X, P = np.meshgrid(xvec, pvec)
+
+    coh = coherent_state(alpha, N_CUT)
+    W = qt.wigner(coh, xvec, pvec)
+    vmax = np.abs(W).max()
+
+    fig = plt.figure(figsize=(11, 7.5))
+    ax = fig.add_subplot(111, projection="3d")
+
+    surf = ax.plot_surface(
+        X, P, W,
+        cmap="RdBu_r",
+        vmin=-vmax, vmax=vmax,
+        linewidth=0.1,
+        edgecolor="none",
+        antialiased=True,
+        rstride=2, cstride=2,
+        alpha=1,
+    )
+
+    z_floor = -0.35
+    ax.contourf(
+        X, P, W,
+        zdir="z",
+        offset=z_floor,
+        levels=20,
+        cmap="RdBu_r",
+        vmin=-vmax,
+        vmax=vmax,
+    )
+
+    ax.set_zlim(z_floor, 0.35)
+    ax.view_init(elev=28, azim=-60)
+    ax.set_xlabel(r"$x$", labelpad=8, fontsize=13)
+    ax.set_ylabel(r"$p$", labelpad=8, fontsize=13)
+    ax.set_zlabel(r"$W(x,p)$", labelpad=8, fontsize=13)
+    ax.set_title(
+        rf"Coherent-state Wigner function ($\alpha={alpha}$)",
+        fontsize=15,
+        y=1.05,
+    )
+
+    cbar = fig.colorbar(surf, ax=ax, shrink=0.55, aspect=14, pad=0.08)
+    cbar.set_label(r"$W(x,p)$", rotation=270, labelpad=15)
+    fig.tight_layout()
+
+    out = pathlib.Path(__file__).resolve().parents[1] / "results/figures/coherent_state_3d.png"
+    fig.savefig(out, dpi=200)
+    print("Saved 3D coherent-state Wigner plot to:", out)
+
 
 if __name__=="__main__":
     plot_wigner_3d_alphas()
     plot_wigner_3d_wave(alpha=4, parity="even", N=N_CUT, lim=5.0, n_pts=200, elev=28, azim=-60)
+    plot_coherent_wigner()
+    plot_coherent_wigner_3d()
