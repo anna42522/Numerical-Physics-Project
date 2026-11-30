@@ -138,7 +138,7 @@ def lindblad_stats():
     cbar.ax.tick_params(labelsize=8)
 
     fig.suptitle(
-        rf"Lindblad decoherence of even cat state ($\alpha={alpha:.1f}$, "
+        rf"Lindblad decoherence of a cat state (parity = {parity}, $\alpha={alpha:.1f}$, "
         rf"$\kappa={kappa:g}$, $\gamma={gamma:g}$, "
         rf"$N_{{\mathrm{{cut}}}}={N_CUT}$)",
         fontsize=14,

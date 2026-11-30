@@ -176,7 +176,7 @@ def scaling():
     ax2 = axes[1]
     ax2.loglog(alphas, theory_tau, "k--", lw=2.0, label=r"Theory: $\tau_{\rm dec} = \frac{1}{2\kappa |\alpha|^2}$")
     ax2.loglog(alphas, tau_loss_arr, "o", color="#1f77b4", markersize=7, label=r"Lindblad ($\gamma=0$)")
-    ax2.loglog(alphas, tau_both_arr, "s", color="#d62728", markersize=6, fillstyle="none", label=r"Lindblad ($\gamma=0.1$)")
+    ax2.loglog(alphas, tau_both_arr, "s", color="#d62728", markersize=6, fillstyle="none", label=rf"Lindblad ($\gamma={gamma:g}$)")
     ax2.loglog(alphas_mc, tau_mc_arr, "d", color="#ff7f0e", markersize=8, label=r"MCWF ($N_{\rm traj}=300$)")
 
     # Fit line overlay

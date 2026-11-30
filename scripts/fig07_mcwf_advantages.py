@@ -20,6 +20,9 @@ from src.hamiltonian import create_H0, create_Heff
 from src.lindblad import RK4_solver
 from src.mcwf import mcwf_solver, mcwf_trajectory
 from src.operators import create_operators, get_jump_ops
+from src.plot_style import set_plot_style
+
+set_plot_style()
 
 
 def mcwf_advantages():
@@ -137,7 +140,7 @@ def mcwf_advantages():
     ax1.axvline(tau_dec, color="crimson", ls="-.", lw=1.2, alpha=0.8,
                 label=rf"$\tau_{{\mathrm{{dec}}}} = {tau_dec:.3f}$")
 
-    ax1.set_title("(a) Physical Unraveling: Single-Photon Parity Jumps", fontsize=11.5, fontweight="bold")
+    ax1.set_title("(a) Physical Unraveling: Single-Photon Parity Jumps", fontsize=11.5)
     ax1.set_xlabel(r"Dimensionless time $\kappa t$", fontsize=11)
     ax1.set_ylabel(r"Parity $\langle \hat{\Pi}(t) \rangle$", fontsize=11)
     ax1.set_ylim(-1.15, 1.15)
@@ -157,7 +160,7 @@ def mcwf_advantages():
     ax2.loglog(dims, ref_n3, ":", color="crimson", alpha=0.6, lw=1.4, label=r"Cubic slope $\propto N_{\mathrm{cut}}^3$")
     ax2.loglog(dims, ref_n2, "--", color="royalblue", alpha=0.6, lw=1.4, label=r"Quadratic slope $\propto N_{\mathrm{cut}}^2$")
 
-    ax2.set_title(r"(b) CPU Runtime Crossover vs Dimension $N_{\mathrm{cut}}$", fontsize=11.5, fontweight="bold")
+    ax2.set_title(r"(b) CPU Runtime Crossover vs Dimension $N_{\mathrm{cut}}$", fontsize=11.5)
     ax2.set_xlabel(r"Hilbert-space cutoff dimension $N_{\mathrm{cut}}$", fontsize=11)
     ax2.set_ylabel("Execution time [s]", fontsize=11)
     ax2.grid(True, which="both", alpha=0.3)
@@ -170,7 +173,7 @@ def mcwf_advantages():
     ax3.loglog(dims, mem_vec_kb, "s-", color="royalblue", lw=2.2, markersize=7,
                label=r"MCWF State Vector $|\psi\rangle$ ($N_{\mathrm{cut}} \times 1$) [$\mathcal{O}(N_{\mathrm{cut}})$]")
 
-    ax3.set_title(r"(c) Quantum State Memory Footprint", fontsize=11.5, fontweight="bold")
+    ax3.set_title(r"(c) Quantum State Memory Footprint", fontsize=11.5)
     ax3.set_xlabel(r"Hilbert-space cutoff dimension $N_{\mathrm{cut}}$", fontsize=11)
     ax3.set_ylabel("Memory per state [KB]", fontsize=11)
     ax3.grid(True, which="both", alpha=0.3)
@@ -189,3 +192,5 @@ def mcwf_advantages():
     print(f"{Fore.GREEN}Saved figure to: {out}")
 
 
+if __name__ == "__main__":
+    mcwf_advantages()
