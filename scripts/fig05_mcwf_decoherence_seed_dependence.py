@@ -15,6 +15,9 @@ from src.operators import create_operators
 from src.plotting import plot_wigner
 from src.hamiltonian import create_Heff
 from src.operators import get_jump_ops
+from src.plot_style import set_plot_style
+
+set_plot_style()
 
 def seed_dependence():
     cfg = load_config()
@@ -27,6 +30,7 @@ def seed_dependence():
     N_traj = cfg["simulation"]["n_trajectories"]
     seeds = cfg["simulation"]["seed_list"]
     times = get_time_grid(cfg)
+    dimensionless_times=kappa*times
 
     psi0 = cat_state(alpha, N_CUT, parity=parity)
     assert check_truncation(psi0), "Increase N_CUT for chosen alpha"
@@ -50,7 +54,7 @@ def seed_dependence():
 
     #Run 2: photon loss + pure dephasing (gamma > 0)
   #  deph_op = np.sqrt(gamma) * n_op
-    Heff_both= create_Heff(H,[loss_op,deph_op],hbar=1)
+    Heff_both= create_Heff(H,[loss_op,deph_op],hbar=hbar)
     n_both_seed =[]
     purity_both_seed=[]
     parity_both_seed=[]
@@ -63,7 +67,7 @@ def seed_dependence():
    
     """ only dephasing to inspect what it does"""
  #   deph_op = np.sqrt(gamma) * n_op
-    Heff_deph= create_Heff(H,[deph_op],hbar=1)
+    Heff_deph= create_Heff(H,[deph_op],hbar=hbar)
     n_deph_seed =[]
     purity_deph_seed=[]
     parity_deph_seed=[]
@@ -136,7 +140,7 @@ def seed_dependence():
             # Individual seeds
             for i, seed in enumerate(seeds):
                 axes[row, col].plot(
-                    times,
+                    dimensionless_times,
                     data[i],
                     color=f"C{i}",
                     lw=1.2,
@@ -148,7 +152,7 @@ def seed_dependence():
             mean = np.mean(data, axis=0)
 
             axes[row, col].plot(
-                times,
+                dimensionless_times,
                 mean,
                 color="black",
                 lw=1.4,
@@ -162,9 +166,9 @@ def seed_dependence():
     axes[0, 2].set_title("Loss + dephasing")
 
     #y-axis labels 
-    axes[0, 0].set_ylabel(r"Purity $\mathcal{P}(t)$")
-    axes[1, 0].set_ylabel(r"Mean photon number $\langle n(t)\rangle$")
-    axes[2, 0].set_ylabel(r"Parity $\langle \Pi(t)\rangle$")
+    axes[0, 0].set_ylabel(r"$\mathcal{P}(t)$",fontsize=13)
+    axes[1, 0].set_ylabel(r"$\langle \hat{n}(t)\rangle$",fontsize=13)
+    axes[2, 0].set_ylabel(r"$\langle \hat{\Pi}(t)\rangle$",fontsize=13)
 
     #configure all subplots
     for row in range(3):
@@ -172,26 +176,26 @@ def seed_dependence():
 
             ax = axes[row, col]
 
-            ax.set_xlabel(r"Dimensionless time $\kappa t$")
+            ax.set_xlabel(r"$\kappa t$",fontsize=13)
             ax.grid(True, alpha=0.25)
 
             # Characteristic times
             ax.axvline(
-                tau_dec,
+                kappa*tau_dec,
                 color="navy",
                 ls="--",
                 lw=1.1,
                 alpha=0.65,
-                label=r"$\tau_{\mathrm{dec}}$" if row == 0 and col == 0 else None
+                label=r"$\kappa\tau_{\mathrm{dec}}$" if row == 0 and col == 0 else None
             )
 
             ax.axvline(
-                tau_diss,
+                kappa*tau_diss,
                 color="teal",
                 ls="-.",
                 lw=1.1,
                 alpha=0.65,
-                label=r"$\tau_{\mathrm{dis}}$" if row == 0 and col == 0 else None
+                label=r"$\kappa\tau_{\mathrm{diss}}$" if row == 0 and col == 0 else None
             )
 
     #Global legend        
@@ -230,8 +234,8 @@ def seed_dependence():
         ax.set_ylim(-0.2, 1.08)
 
     fig.suptitle(
-        rf"MCWF Decoherence: Seed Dependence of Even Cat State "
-        rf"($\alpha = {alpha}$, $N_{{\mathrm{{cut}}}} = {N_CUT}$, "
+        rf"MCWF Decoherence: Seed Dependence of a Cat State "
+        rf"(parity={parity}, $\alpha = {alpha}$, $\kappa = {kappa}$, $\gamma = {gamma}$, $N_{{\mathrm{{cut}}}} = {N_CUT}$, "
         rf"$N_{{\mathrm{{traj}}}} = {N_traj}$)",
         fontsize=14,
         y=0.99

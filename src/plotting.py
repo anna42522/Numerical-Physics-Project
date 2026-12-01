@@ -17,8 +17,8 @@ def plot_wigner(state, ax=None, lim=5.0, n=200, title=None, vmax=None):
         vmin=-vmax,
         vmax=vmax,
     )
-    ax.set_xlabel("Re(α)")
-    ax.set_ylabel("Im(α)")
+    ax.set_xlabel("x")
+    ax.set_ylabel("p")
     ax.set_aspect("equal")
     if title:
         ax.set_title(title)
