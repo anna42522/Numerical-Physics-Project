@@ -2,7 +2,7 @@
 system:
   N_cut: 60
   alpha: 3.0
-  cat_parity: "odd"
+  cat_parity: "even"
   omega: 0.0          # Rotating frame frequency
   hbar: 1.0           # Natural units
   alphas_sweep: [1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0]
