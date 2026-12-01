@@ -248,9 +248,9 @@ def plot_wigner_3d_alphas(azim=-75, parity=DEFAULT_PARITY):
             ax=ax,
             show_cbar=False
         )
-        ax.set_title(rf"$\alpha$ = {alpha:.1f} (Separation d = {2*alpha:.1f})", fontsize=12, pad=2)
+        ax.set_title(rf"$\alpha$ = {alpha:.1f} (d = {2*alpha:.1f})", fontsize=18, pad=2)
     
-    fig.suptitle(rf"Evolution of an {parity} Cat State 3D Wigner Wave vs Amplitude $\alpha$", fontsize=15, y=0.97)
+    fig.suptitle(rf"Wigner function of an {parity} Cat State for different values of $\alpha$", fontsize=23, y=0.97)
     fig.tight_layout(rect=[0, 0, 1, 0.93])
     out = pathlib.Path(__file__).resolve().parents[1] / "results/figures/wigner_3d_alphas.png"
     fig.savefig(out, dpi=200)
@@ -295,12 +295,12 @@ def plot_coherent_wigner_3d(alpha=DEFAULT_ALPHA, lim=None, n_pts=200):
 
     ax.set_zlim(z_floor, 0.35)
     ax.view_init(elev=28, azim=-60)
-    ax.set_xlabel(r"$x$", labelpad=8, fontsize=13)
-    ax.set_ylabel(r"$p$", labelpad=8, fontsize=13)
-    ax.set_zlabel(r"$W(x,p)$", labelpad=8, fontsize=13)
+    ax.set_xlabel(r"$x$", labelpad=8, fontsize=20)
+    ax.set_ylabel(r"$p$", labelpad=8, fontsize=20)
+    ax.set_zlabel(r"$W(x,p)$", labelpad=8, fontsize=20)
     ax.set_title(
-        rf"Coherent-state Wigner function ($\alpha={alpha}$)",
-        fontsize=15,
+        rf"Coherent state Wigner function ($\alpha={alpha}$)",
+        fontsize=23,
         y=1.05,
     )
 
