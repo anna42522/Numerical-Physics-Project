@@ -20,6 +20,9 @@ from src.hamiltonian import create_H0, create_Heff
 from src.lindblad import RK4_solver
 from src.mcwf import mcwf_solver, mcwf_trajectory
 from src.operators import create_operators, get_jump_ops
+from src.plot_style import COLORS, set_plot_style
+
+set_plot_style()
 
 
 def mcwf_advantages():
@@ -32,8 +35,9 @@ def mcwf_advantages():
     seed = cfg["simulation"]["random_seed"]
 
     # --- PART 1: Single-trajectory parity jumps vs ensemble average ---
-    t_max = 0.45  # Focus on the decoherence window where the first few photon jumps occur
+    t_max = 0.45 / kappa  # Focus on kappa*t in [0, 0.45] where the first few photon jumps occur
     times = np.linspace(0.0, t_max, 451)
+    dimensionless_times = kappa * times
 
     psi0 = cat_state(alpha, N_cut, parity=parity).full().ravel()
     rho0 = np.outer(psi0, psi0.conj())
@@ -78,6 +82,7 @@ def mcwf_advantages():
     t_mcwf = []
 
     print(f"Benchmarking Lindblad O(N^3) vs MCWF O(N_traj * N^2) across N_cut = {dims.tolist()}...")
+    #we start counting before they run for different N_cut values 
     for d in dims:
         psi_d = np.zeros(d, dtype=complex)
         psi_d[min(4, d - 1)] = 1.0
@@ -118,69 +123,65 @@ def mcwf_advantages():
     mem_rho_kb = (dims**2 * 16) / 1024.0
 
     # --- Build 3-panel figure ---
-    fig, axes = plt.subplots(1, 3, figsize=(16.5, 4.9), dpi=160)
-    plt.subplots_adjust(wspace=0.30, left=0.06, right=0.97, top=0.86, bottom=0.14)
+    fig, axes = plt.subplots(1, 3, figsize=(16.5, 4.9), dpi=180)
+    plt.subplots_adjust(wspace=0.28, left=0.06, right=0.97, top=0.88, bottom=0.14)
 
     # Panel (a): Single-shot parity jumps vs ensemble
     ax1 = axes[0]
-    ax1.step(times, parity_traj_1, where="post", color="royalblue", lw=1.8, alpha=0.85,
+    ax1.step(dimensionless_times, parity_traj_1, where="post", color=COLORS["mcwf"], lw=1.7, alpha=0.85,
              label=f"Single Traj #1 ({len(jumps_1)} jumps)")
-    ax1.step(times, parity_traj_2, where="post", color="seagreen", lw=1.5, ls="--", alpha=0.75,
+    ax1.step(dimensionless_times, parity_traj_2, where="post", color=COLORS["trajectory"], lw=1.4, ls="--", alpha=0.8,
              label=f"Single Traj #2 ({len(jumps_2)} jumps)")
     for jt in jumps_1:
-        ax1.axvline(jt, color="royalblue", ls=":", lw=1.0, alpha=0.6)
+        ax1.axvline(kappa * jt, color=COLORS["mcwf"], ls=":", lw=1.0, alpha=0.55)
 
-    ax1.plot(times, parity_ensemble, color="darkorange", lw=2.4,
+    ax1.plot(dimensionless_times, parity_ensemble, color=COLORS["exact"], lw=2.3,
              label=rf"MCWF Ensemble ($N_{{\mathrm{{traj}}}}={N_traj}$)")
-    ax1.plot(times, parity_lind, color="black", ls="--", lw=1.8,
+    ax1.plot(dimensionless_times, parity_lind, color="black", ls="--", lw=1.8,
              label="Lindblad Master Eq.")
-    ax1.axvline(tau_dec, color="crimson", ls="-.", lw=1.2, alpha=0.8,
-                label=rf"$\tau_{{\mathrm{{dec}}}} = {tau_dec:.3f}$")
+    ax1.axvline(kappa * tau_dec, color=COLORS["reference"], ls="-.", lw=1.3, alpha=0.9,
+                label=rf"$\kappa\tau_{{\mathrm{{dec}}}} = {kappa * tau_dec:.3f}$")
 
-    ax1.set_title("(a) Physical Unraveling: Single-Photon Parity Jumps", fontsize=11.5, fontweight="bold")
+    ax1.set_title("(a) Single-Photon Parity Jumps", pad=10)
     ax1.set_xlabel(r"Dimensionless time $\kappa t$", fontsize=11)
     ax1.set_ylabel(r"Parity $\langle \hat{\Pi}(t) \rangle$", fontsize=11)
     ax1.set_ylim(-1.15, 1.15)
-    ax1.grid(True, alpha=0.3)
-    ax1.legend(loc="lower left", fontsize=8, frameon=True)
+    ax1.grid(True, alpha=0.25)
+    ax1.legend(loc="lower left", fontsize=8)
 
     # Panel (b): Runtime crossover vs N_cut
     ax2 = axes[1]
-    ax2.loglog(dims, t_lindblad, "o-", color="crimson", lw=2.2, markersize=7,
+    ax2.loglog(dims, t_lindblad, "o-", color=COLORS["exact"], lw=2.0, markersize=6.5,
                label=r"Lindblad $\rho(t)$ [$\mathcal{O}(N_{\mathrm{cut}}^3)$]")
-    ax2.loglog(dims, t_mcwf, "s-", color="royalblue", lw=2.2, markersize=7,
-               label=rf"MCWF $|\psi(t)\rangle$ (`compute_rho=False`, $N_{{\mathrm{{traj}}}}={n_bench_traj}$) [$\mathcal{{O}}(N_{{\mathrm{{traj}}}} N_{{\mathrm{{cut}}}}^2)$]")
+    ax2.loglog(dims, t_mcwf, "s-", color=COLORS["mcwf"], lw=2.0, markersize=6.5,
+               label=rf"MCWF $|\psi(t)\rangle$ ($N_{{\mathrm{{traj}}}}={n_bench_traj}$) [$\mathcal{{O}}(N_{{\mathrm{{traj}}}} N_{{\mathrm{{cut}}}}^2)$]")
 
     # Reference slopes
     ref_n3 = t_lindblad[-2] * (dims / dims[-2]) ** 3.0
     ref_n2 = t_mcwf[-2] * (dims / dims[-2]) ** 2.0
-    ax2.loglog(dims, ref_n3, ":", color="crimson", alpha=0.6, lw=1.4, label=r"Cubic slope $\propto N_{\mathrm{cut}}^3$")
-    ax2.loglog(dims, ref_n2, "--", color="royalblue", alpha=0.6, lw=1.4, label=r"Quadratic slope $\propto N_{\mathrm{cut}}^2$")
+    ax2.loglog(dims, ref_n3, ":", color=COLORS["exact"], alpha=0.65, lw=1.4, label=r"Cubic slope $\propto N_{\mathrm{cut}}^3$")
+    ax2.loglog(dims, ref_n2, "--", color=COLORS["mcwf"], alpha=0.65, lw=1.4, label=r"Quadratic slope $\propto N_{\mathrm{cut}}^2$")
 
-    ax2.set_title(r"(b) CPU Runtime Crossover vs Dimension $N_{\mathrm{cut}}$", fontsize=11.5, fontweight="bold")
+    ax2.set_title(r"(b) CPU Runtime Crossover vs $N_{\mathrm{cut}}$", pad=10)
     ax2.set_xlabel(r"Hilbert-space cutoff dimension $N_{\mathrm{cut}}$", fontsize=11)
     ax2.set_ylabel("Execution time [s]", fontsize=11)
-    ax2.grid(True, which="both", alpha=0.3)
-    ax2.legend(loc="upper left", fontsize=7.8, frameon=True)
+    ax2.grid(True, which="both", alpha=0.25)
+    ax2.legend(loc="upper left", fontsize=8)
 
     # Panel (c): State memory scaling O(N_cut) vs O(N_cut^2)
     ax3 = axes[2]
-    ax3.loglog(dims, mem_rho_kb, "o-", color="crimson", lw=2.2, markersize=7,
+    ax3.loglog(dims, mem_rho_kb, "o-", color=COLORS["exact"], lw=2.0, markersize=6.5,
                label=r"Lindblad Matrix $\rho$ ($N_{\mathrm{cut}} \times N_{\mathrm{cut}}$) [$\mathcal{O}(N_{\mathrm{cut}}^2)$]")
-    ax3.loglog(dims, mem_vec_kb, "s-", color="royalblue", lw=2.2, markersize=7,
+    ax3.loglog(dims, mem_vec_kb, "s-", color=COLORS["mcwf"], lw=2.0, markersize=6.5,
                label=r"MCWF State Vector $|\psi\rangle$ ($N_{\mathrm{cut}} \times 1$) [$\mathcal{O}(N_{\mathrm{cut}})$]")
 
-    ax3.set_title(r"(c) Quantum State Memory Footprint", fontsize=11.5, fontweight="bold")
+    ax3.set_title(r"(c) Quantum State Memory Footprint", pad=10)
     ax3.set_xlabel(r"Hilbert-space cutoff dimension $N_{\mathrm{cut}}$", fontsize=11)
     ax3.set_ylabel("Memory per state [KB]", fontsize=11)
-    ax3.grid(True, which="both", alpha=0.3)
-    ax3.legend(loc="upper left", fontsize=8, frameon=True)
+    ax3.grid(True, which="both", alpha=0.25)
+    ax3.legend(loc="upper left", fontsize=8)
 
-    fig.suptitle(
-        rf"Advantages of MCWF Unraveling (`compute_rho=False`) over Lindblad Master Equation ($\alpha = {alpha}$)",
-        fontsize=13.5,
-        y=0.97,
-    )
+
 
     out = pathlib.Path(__file__).resolve().parents[1] / "results/figures/fig07_mcwf_advantages.png"
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -189,3 +190,5 @@ def mcwf_advantages():
     print(f"{Fore.GREEN}Saved figure to: {out}")
 
 
+if __name__=="__main__":
+    mcwf_advantages()
