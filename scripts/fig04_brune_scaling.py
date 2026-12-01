@@ -82,8 +82,11 @@ def scaling():
         deph_op = np.sqrt(gamma) * n_op
         H0 = create_H0(Ncut, omega=omega)
 
+
+        ''' if we want to plot it for longer times to see the <Π> going up again, we just increase t_max and we increase the xlim'''
         # Scale time window to capture the full decoherence collapse
-        t_max = min(1.0, max(0.2, 4.0 / (2.0 * kappa * alpha**2)))
+        #t_max = min(1.0, max(0.2, 4.0 / (2.0 * kappa * alpha**2)))
+        t_max=0.5/kappa
         times = np.linspace(0.0, t_max, 501)
 
         # 1. Pure photon loss (gamma = 0)
@@ -184,7 +187,8 @@ def scaling():
     ax1.set_ylabel(r"Parity $\langle\hat{\Pi}(t)\rangle$", fontsize=11)
     ax1.set_title(r"(a) Parity Collapse Dynamics", fontsize=12, pad=10)
     ax1.set_ylim(-0.04, 1.05)
-    ax1.set_xlim(0.0, 0.6)
+    
+    ax1.set_xlim(0.0, 0.5)
     ax1.grid(True, alpha=0.25)
     ax1.legend(loc="upper right", fontsize=8.5, ncol=2)
 
