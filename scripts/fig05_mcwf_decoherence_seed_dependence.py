@@ -161,14 +161,14 @@ def seed_dependence():
                 label="Mean" if row == 0 and col == 0 else None
             )
     #titles
-    axes[0, 0].set_title("Photon loss")
-    axes[0, 1].set_title("Pure dephasing")
-    axes[0, 2].set_title("Loss + dephasing")
+    axes[0, 0].set_title("Photon loss",fontsize=15 )
+    axes[0, 1].set_title("Pure dephasing",fontsize=15)
+    axes[0, 2].set_title("Loss + dephasing",fontsize=15)
 
     #y-axis labels 
-    axes[0, 0].set_ylabel(r"$\mathcal{P}(t)$",fontsize=13)
-    axes[1, 0].set_ylabel(r"$\langle \hat{n}(t)\rangle$",fontsize=13)
-    axes[2, 0].set_ylabel(r"$\langle \hat{\Pi}(t)\rangle$",fontsize=13)
+    axes[0, 0].set_ylabel(r"$\mathcal{P}(t)$",fontsize=15)
+    axes[1, 0].set_ylabel(r"$\langle \hat{n}(t)\rangle$",fontsize=15)
+    axes[2, 0].set_ylabel(r"$\langle \hat{\Pi}(t)\rangle$",fontsize=15)
 
     #configure all subplots
     for row in range(3):
@@ -176,7 +176,7 @@ def seed_dependence():
 
             ax = axes[row, col]
 
-            ax.set_xlabel(r"$\kappa t$",fontsize=13)
+            ax.set_xlabel(r"$\kappa t$",fontsize=15)
             ax.grid(True, alpha=0.25)
 
             # Characteristic times
@@ -203,8 +203,8 @@ def seed_dependence():
         loc="upper center",
         bbox_to_anchor=(0.5, 0.97),
         ncol=8,
-        fontsize=9,
-        frameon=True
+        fontsize=12,
+        frameon=False
     )
 
     # Panel labels
@@ -237,7 +237,7 @@ def seed_dependence():
         rf"MCWF Decoherence: Seed Dependence of a Cat State "
         rf"(parity={parity}, $\alpha = {alpha}$, $\kappa = {kappa}$, $\gamma = {gamma}$, $N_{{\mathrm{{cut}}}} = {N_CUT}$, "
         rf"$N_{{\mathrm{{traj}}}} = {N_traj}$)",
-        fontsize=14,
+        fontsize=16,
         y=0.99
     )
 

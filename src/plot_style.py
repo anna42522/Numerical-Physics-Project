@@ -33,6 +33,6 @@ def set_plot_style():
         "legend.frameon": False,
 
         #Size of title
-        "axes.titlesize": 12,
-        "figure.titlesize": 12,
+        "axes.titlesize": 16,
+        "figure.titlesize": 14,
     })
