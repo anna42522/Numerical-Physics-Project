@@ -13,4 +13,5 @@ __pycache__/
 .venv/
 env/
 venv/
-
+thermal_bath_extension_notes.md
+report_notes_checklist.md

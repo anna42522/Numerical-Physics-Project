@@ -242,7 +242,9 @@ def process(compute_rho=True):
     # Operators
     H0 = create_H0(N, omega=omega)
     a, adag, n_op, parity_op = create_operators(N)
-    jump_ops = get_jump_ops(kappa=kappa, gamma=gamma, a=a, n=n_op)
+    #jump_ops = get_jump_ops(kappa=kappa, gamma=gamma, a=a, n=n_op)
+    loss,dephasing = get_jump_ops(kappa=kappa, gamma=gamma, a=a, n=n_op)
+    jump_ops = [dephasing]
     Heff = create_Heff(H0, jump_ops)
     observables = [n_op, parity_op]
 

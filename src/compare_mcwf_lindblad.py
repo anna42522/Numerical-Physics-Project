@@ -16,6 +16,9 @@ from hamiltonian import create_H0, create_Heff
 from lindblad import RK4_solver
 from mcwf import mcwf
 from plotting import plot_convergence
+from src.plot_style import set_plot_style
+
+set_plot_style()
 
 """Parameters for the system derived from config.yaml"""
 _cfg = load_config()
@@ -93,4 +96,5 @@ if __name__ == "__main__":
         mean_errors,
         std_errors,
         path="results/figures/mcwf_lindblad_convergence.png",
+        title=rf"MCWF convergence ($\alpha={alpha:g}$, $N_{{\mathrm{{cut}}}}={Ncut}$, $\kappa={kappa:g}$, $\gamma={gamma:g}$)",
     )

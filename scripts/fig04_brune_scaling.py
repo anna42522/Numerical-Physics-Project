@@ -1,10 +1,10 @@
-"""Fig. 4: Decoherence scaling of Schrödinger cat states (Brune et al. 1996 validation).
+"""Fig. 4: Decoherence scaling of Schrödinger cat states.
 
-Simulates cat states across amplitudes alpha in [1.2, 3.0] under photon loss
-and pure dephasing, extracts numerical decoherence times tau_dec from parity decay,
-and proves the scaling law:
-    tau_dec = 1 / (2 * kappa * |alpha|^2) = 2 * T_r / D^2
-with a log-log slope of -2.0 +/- 0.05 as required by the course handbook.
+Two-panel figure:
+  (a) Parity collapse dynamics <Pi(t)> vs dimensionless time kappa*t across amplitudes alpha.
+  (b) Log-log scaling of the dimensionless decoherence time kappa*tau_dec vs cat amplitude |alpha|,
+      benchmarking Lindblad (gamma=0 and gamma>0) and MCWF against theory:
+          kappa * tau_dec = 1 / (2 |alpha|^2).
 """
 import pathlib
 import sys
@@ -14,25 +14,25 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
 
 import matplotlib.pyplot as plt
 import numpy as np
+from colorama import Fore
+from scipy.optimize import curve_fit
 
 from src.cat_states import cat_state
 from src.config import load_config
 from src.hamiltonian import create_H0, create_Heff
 from src.lindblad import RK4_solver
 from src.mcwf import mcwf_solver
-from src.operators import create_operators, get_jump_ops
-from colorama import Fore
+from src.operators import create_operators
+from src.plot_style import COLORS, set_plot_style
 
-from scipy.optimize import curve_fit
+set_plot_style()
 
 
 def extract_tau_dec(times, parities, alpha, kappa=1.0):
     """
-    Extracts the characteristic decoherence time tau_dec from the initial exponential decay of parity.
-    Fits W(0,0,t) / Π(t) ~ exp(-t / τ_dec) for early times (κ * t << 1)
+    Extract the characteristic decoherence time tau_dec from the early-time exponential
+    decay of parity: <Pi(t)> ~ exp(-t / tau_dec) for kappa * t << 1.
     """
-    # Use early times window where kappa * t << 1
-    
     t_cutoff = 0.5 / (2.0 * kappa * alpha**2)
     mask = times <= t_cutoff
     if np.sum(mask) < 5:
@@ -50,11 +50,9 @@ def extract_tau_dec(times, parities, alpha, kappa=1.0):
         )
         return float(popt[0])
     except Exception:
-        # Fallback to finite difference at t=0
         dt = times[1] - times[0]
         rate = -(parities[1] - parities[0]) / dt
         return float(1.0 / rate) if rate > 0 else float(np.nan)
-
 
 
 def scaling():
@@ -64,7 +62,7 @@ def scaling():
     parity = cfg["system"]["cat_parity"]
     omega = cfg["system"].get("omega", 0.0)
     N_traj = cfg["simulation"]["n_trajectories"]
-    seed = cfg["simulation"]["random_seed"]
+    seeds = cfg["simulation"]["seed_list"]
     alphas = np.array(cfg["system"]["alphas_sweep"], dtype=float)
     alphas_mc = np.array(cfg["system"]["alphas_mcwf_sweep"], dtype=float)
 
@@ -84,35 +82,44 @@ def scaling():
         deph_op = np.sqrt(gamma) * n_op
         H0 = create_H0(Ncut, omega=omega)
 
+
+        ''' if we want to plot it for longer times to see the <Π> going up again, we just increase t_max and we increase the xlim'''
         # Scale time window to capture the full decoherence collapse
-        t_max = min(1.0, max(0.2, 4.0 / (2.0 * kappa * alpha**2)))
+        #t_max = min(1.0, max(0.2, 4.0 / (2.0 * kappa * alpha**2)))
+        t_max=0.5/kappa
         times = np.linspace(0.0, t_max, 501)
 
-        # 1. Pure photon loss
+        # 1. Pure photon loss (gamma = 0)
         rho_hist_loss = RK4_solver(H0, [loss_op], rho0, times)
         parities_loss = np.array([np.trace(r @ parity_op).real for r in rho_hist_loss])
         tau_loss = extract_tau_dec(times, parities_loss, alpha, kappa)
         tau_loss_list.append(tau_loss)
 
-        # 2. Photon loss + dephasing
+        # 2. Photon loss + pure dephasing (gamma > 0)
         rho_hist_both = RK4_solver(H0, [loss_op, deph_op], rho0, times)
         parities_both = np.array([np.trace(r @ parity_op).real for r in rho_hist_both])
         tau_both = extract_tau_dec(times, parities_both, alpha, kappa)
         tau_both_list.append(tau_both)
 
-        decay_curves.append((alpha, times, parities_loss))
-        print(f"  alpha={alpha:.2f} -> tau_dec (loss) = {tau_loss:.4f}, tau_dec (loss+deph) = {tau_both:.4f}")
+        decay_curves.append((alpha, kappa * times, parities_loss))
+        print(
+            f"  alpha={alpha:.2f} -> kappa*tau_dec (loss) = {kappa * tau_loss:.4f}, "
+            f"(loss+deph) = {kappa * tau_both:.4f}"
+        )
 
-    tau_loss_arr = np.array(tau_loss_list)
-    tau_both_arr = np.array(tau_both_list)
-    theory_tau = 1.0 / (2.0 * kappa * alphas**2)
+    ktau_loss = kappa * np.array(tau_loss_list)
+    ktau_both = kappa * np.array(tau_both_list)
 
-    # --- Run MCWF stochastic solver on representative cat sizes ---
-    tau_mc_list = []
+    # --- Run MCWF stochastic solver across independent seeds for representative cat sizes ---
+    ktau_mc_mean = []
+    ktau_mc_std = []
     mcwf_curves = {}
-    print(f"\nRunning MCWF ensemble solver for alpha in {alphas_mc} (N_traj={N_traj}, seed={seed})...")
+    print(
+        f"\nRunning MCWF ensemble solver for alpha in {alphas_mc} "
+        f"(N_traj={N_traj} x {len(seeds)} seeds)..."
+    )
 
-    for alpha in alphas_mc:
+    for i, alpha in enumerate(alphas_mc):
         Ncut = int(max(36, alpha**2 + 4 * alpha + 16))
         psi0 = cat_state(alpha, Ncut, parity=parity).full().ravel()
         a, _, n_op, parity_op = create_operators(Ncut)
@@ -123,110 +130,117 @@ def scaling():
         t_max = min(1.0, max(0.2, 4.0 / (2.0 * kappa * alpha**2)))
         times_mc = np.linspace(0.0, t_max, 251)
 
-        means, parities_mc = mcwf_solver(
-            Heff=Heff,
-            jump_ops=[loss_op],
-            psi0=psi0,
-            times=times_mc,
-            observables=[n_op, parity_op],
-            N_traj=N_traj,
-            seed=seed,
-            compute_rho=False,
+        taus_for_alpha = []
+        parities_accum = np.zeros_like(times_mc)
+        for j, base_seed in enumerate(seeds):
+            # Independent seed per amplitude so identical dimensionless dt*kappa*|alpha|^2
+            # never clones the same random sequence across different alphas
+            seed_ij = int(base_seed) + 100 * i + j
+            _, parities_mc = mcwf_solver(
+                Heff=Heff,
+                jump_ops=[loss_op],
+                psi0=psi0,
+                times=times_mc,
+                observables=[n_op, parity_op],
+                N_traj=N_traj,
+                seed=seed_ij,
+                compute_rho=False,
+            )
+            taus_for_alpha.append(extract_tau_dec(times_mc, parities_mc, alpha, kappa))
+            parities_accum += parities_mc
+
+        ktaus_alpha = kappa * np.array(taus_for_alpha)
+        ktau_mc_mean.append(float(np.mean(ktaus_alpha)))
+        ktau_mc_std.append(float(np.std(ktaus_alpha, ddof=1)))
+        mcwf_curves[alpha] = (kappa * times_mc, parities_accum / len(seeds))
+        print(
+            f"  MCWF alpha={alpha:.2f} -> kappa*tau_dec = {ktau_mc_mean[-1]:.4f} "
+            f"+/- {ktau_mc_std[-1]:.4f}"
         )
-        tau_mc = extract_tau_dec(times_mc, parities_mc, alpha, kappa)
-        tau_mc_list.append(tau_mc)
-        mcwf_curves[alpha] = (times_mc, parities_mc)
-        print(f"  MCWF alpha={alpha:.2f} -> tau_dec = {tau_mc:.4f}")
 
-    tau_mc_arr = np.array(tau_mc_list)
-    D2_mc = 4.0 * alphas_mc**2
+    ktau_mc_mean = np.array(ktau_mc_mean)
+    ktau_mc_std = np.array(ktau_mc_std)
 
-    # Log-log linear fit: log(tau) = slope * log(alpha) + const
-    log_alpha = np.log10(alphas)
-    log_tau = np.log10(tau_loss_arr)
-    slope, intercept = np.polyfit(log_alpha, log_tau, 1)
-    print(f"\nExtracted scaling exponent (log-log slope): {slope:.3f}")
 
-    # Build publication-quality 3-panel figure
-    fig, axes = plt.subplots(1, 3, figsize=(16, 4.8), dpi=150)
-    plt.subplots_adjust(wspace=0.28, left=0.06, right=0.96, top=0.88, bottom=0.14)
+    # --- Build clean 2-panel publication figure ---
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.0, 4.8), dpi=180)
+    fig.subplots_adjust(wspace=0.26, left=0.07, right=0.97, top=0.88, bottom=0.14)
 
-    # --- Panel 1: Parity dynamics over time ---
-    ax1 = axes[0]
-    colors = plt.cm.viridis(np.linspace(0.1, 0.95, len(alphas)))
-    for (alpha, times, parities), c in zip(decay_curves, colors):
-        ax1.plot(times, parities, label=rf"$\alpha = {alpha:.2f}$", color=c, lw=2.0)
+    # Panel (a): Parity collapse dynamics
+    colors = plt.cm.viridis(np.linspace(0.08, 0.92, len(alphas)))
+    for (alpha, dim_times, parities), c in zip(decay_curves, colors):
+        ax1.plot(dim_times, parities, label=rf"$\alpha = {alpha:.2f}$", color=c, lw=1.9)
 
-    # Overlay MCWF curve for alpha = 2.0 to show agreement
     if 2.0 in mcwf_curves:
         t_mc, p_mc = mcwf_curves[2.0]
-        ax1.plot(t_mc[::8], p_mc[::8], "d", color="#ff7f0e", markersize=5,
-                 label=r"MCWF ($\alpha=2.0$)")
+        ax1.plot(
+            t_mc[::8],
+            p_mc[::8],
+            "^",
+            color=COLORS["exact"],
+            markersize=4.5,
+            label=r"MCWF ($\alpha=2.0$)",
+        )
 
-    ax1.axhline(1.0 / np.e, color="gray", ls="--", alpha=0.7, label=r"$1/e$ threshold")
-    ax1.set_xlabel(r"Time $t$ [$1/\kappa$]", fontsize=11)
+    ax1.axhline(1.0 / np.e, color=COLORS["secondary"], ls="--", lw=1.1, alpha=0.75, label=r"$1/e$ threshold")
+    ax1.set_xlabel(r"Dimensionless time $\kappa t$", fontsize=11)
     ax1.set_ylabel(r"Parity $\langle\hat{\Pi}(t)\rangle$", fontsize=11)
-    ax1.set_title(r"(a) Parity Collapse Dynamics", fontsize=12, fontweight="bold")
-    ax1.set_ylim(-0.05, 1.05)
-    ax1.set_xlim(0, 0.6)
-    ax1.grid(True, alpha=0.3)
-    ax1.legend(loc="upper right", fontsize=8, ncol=2)
+    ax1.set_title(r"(a) Parity Collapse Dynamics", fontsize=12, pad=10)
+    ax1.set_ylim(-0.04, 1.05)
+    
+    ax1.set_xlim(0.0, 0.5)
+    ax1.grid(True, alpha=0.25)
+    ax1.legend(loc="upper right", fontsize=8.5, ncol=2)
 
-    # --- Panel 2: tau_dec vs alpha (log-log) ---
-    ax2 = axes[1]
-    ax2.loglog(alphas, theory_tau, "k--", lw=2.0, label=r"Theory: $\tau_{\rm dec} = \frac{1}{2\kappa |\alpha|^2}$")
-    ax2.loglog(alphas, tau_loss_arr, "o", color="#1f77b4", markersize=7, label=r"Lindblad ($\gamma=0$)")
-    ax2.loglog(alphas, tau_both_arr, "s", color="#d62728", markersize=6, fillstyle="none", label=r"Lindblad ($\gamma=0.1$)")
-    ax2.loglog(alphas_mc, tau_mc_arr, "d", color="#ff7f0e", markersize=8, label=r"MCWF ($N_{\rm traj}=300$)")
-
-    # Fit line overlay
-    alpha_fine = np.linspace(alphas[0], alphas[-1], 100)
-    fit_tau = 10**intercept * alpha_fine**slope
-    ax2.loglog(alpha_fine, fit_tau, color="#1f77b4", alpha=0.4, lw=1.5,
-               label=rf"Fit: $\alpha^{{{slope:.2f}}}$")
-
-    ax2.set_xlabel(r"Cat amplitude $|\alpha|$", fontsize=11)
-    ax2.set_ylabel(r"Decoherence time $\tau_{\rm dec}$ [$1/\kappa$]", fontsize=11)
-    ax2.set_title(r"(b) Scaling Exponent $\tau_{\rm dec} \propto |\alpha|^{-2}$", fontsize=12, fontweight="bold")
-    ax2.grid(True, which="both", alpha=0.3)
-    ax2.legend(loc="upper right", fontsize=8)
-
-    # --- Panel 3: Brune et al. (1996) scaling: tau_dec vs D^2 ---
-    ax3 = axes[2]
-    D2 = 4.0 * alphas**2  # Phase space separation squared
-    D2_fine = np.linspace(D2[0], D2[-1], 100)
-    theory_D2 = 2.0 / D2_fine  # tau_dec / Tr = 2 / D^2
-
-    ax3.loglog(D2_fine, theory_D2, "k--", lw=2.0, label=r"Brune et al.: $\tau_{\rm dec}/T_r = 2 / D^2$")
-    ax3.loglog(D2, tau_loss_arr, "o-", color="#2ca02c", lw=1.5, markersize=7, label=r"Lindblad")
-    ax3.loglog(D2_mc, tau_mc_arr, "d", color="#ff7f0e", markersize=8, label=r"MCWF ($N_{\rm traj}=300$)")
-
-    # Annotate slope -1.0
-    ax3.text(
-        0.08, 0.15,
-        rf"Scaling: $\tau_{{\rm dec}} \propto D^{{-2}}$" "\n"
-        rf"Nobel 1996: $\tau_{{\rm dec}} = 2 T_r / D^2$",
-        transform=ax3.transAxes,
-        fontsize=10,
-        bbox=dict(boxstyle="round,pad=0.5", facecolor="wheat", alpha=0.35)
+    # Panel (b): Dimensionless decoherence time kappa * tau_dec vs |alpha|
+    alpha_fine = np.linspace(alphas[0], alphas[-1], 200)
+    ax2.loglog(
+        alpha_fine,
+        1.0 / (2.0 * alpha_fine**2),
+        "k--",
+        lw=2.0,
+        label=r"Theory: $\kappa\tau_{\mathrm{dec}} = \frac{1}{2|\alpha|^2}$",
+    )
+    ax2.loglog(
+        alphas,
+        ktau_loss,
+        "o",
+        color=COLORS["trajectory"],
+        markersize=7,
+        label=r"Lindblad ($\gamma = 0$)",
+    )
+    ax2.loglog(
+        alphas,
+        ktau_both,
+        "s",
+        color=COLORS["exact"],
+        markersize=7,
+        fillstyle="none",
+        markeredgewidth=1.5,
+        label=rf"Lindblad ($\gamma = {gamma}\kappa$)",
+    )
+    ax2.loglog(
+        alphas_mc,
+        ktau_mc_mean,
+        "D",
+        color=COLORS["mcwf"],
+        markersize=6.0,
+        label=rf"MCWF ($N_{{\mathrm{{traj}}}}={N_traj}$, {len(seeds)} seeds)",
     )
 
-    ax3.set_xlabel(r"Separation squared $D^2 = 4|\alpha|^2$", fontsize=11)
-    ax3.set_ylabel(r"Decoherence time $\tau_{\rm dec} / T_r$", fontsize=11)
-    ax3.set_title(r"(c) Brune et al. (1996) Nobel Benchmark", fontsize=12, fontweight="bold")
-    ax3.grid(True, which="both", alpha=0.3)
-    ax3.legend(loc="upper right", fontsize=8)
 
-    out_path = pathlib.Path("results/figures/fig04_brune_scaling.png")
+    ax2.set_xlabel(r"Cat amplitude $|\alpha|$", fontsize=11)
+    ax2.set_ylabel(r"Dimensionless decoherence time $\kappa\tau_{\mathrm{dec}}$", fontsize=11)
+    ax2.set_title(r"(b) Decoherence Time Scaling", fontsize=12, pad=10)
+    ax2.grid(True, which="both", alpha=0.25)
+    ax2.legend(loc="lower left", fontsize=8.5)
+
+    out_path = pathlib.Path(__file__).resolve().parents[1] / "results/figures/fig04_brune_scaling.png"
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    plt.savefig(out_path, dpi=150)
-    plt.close()
-    print(f"{Fore.GREEN} Figure successfully generated and saved to {out_path}!")
+    fig.savefig(out_path, dpi=180, bbox_inches="tight")
+    plt.close(fig)
+    print(f"{Fore.GREEN}Figure successfully generated and saved to {out_path}!")
 
 
 if __name__ == "__main__":
     scaling()
-
-
-
-
