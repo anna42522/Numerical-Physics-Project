@@ -34,8 +34,8 @@ def macroscopic_cat_benchmark():
 
     # Macroscopic cat state: 625 photons requires N_cut >= |alpha|^2 + 4|alpha| + 15 = 740
     alpha = 25.0
-    N_cut = 800
-    N_traj = 150
+    N_cut = 900
+    N_traj = 300
     tau_dec = 1.0 / (2.0 * kappa * alpha**2)  # 8.0e-4 in units of 1/kappa
     n_steps = 61
     times = np.linspace(0.0, 3.0 * tau_dec, n_steps)  # dt = 4e-5 -> delta_p = 0.025 << 1
