@@ -5,7 +5,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import numpy as np
 import qutip as qt
 import matplotlib.pyplot as plt
-from src.cat_states import cat_state, loss_op, check_truncation, coherent_state
+from src.cat_states import cat_state, loss_op, dephasing_op,check_truncation, coherent_state
 from src.config import load_config
 from src.plotting import plot_wigner
 from src.plot_style import set_plot_style
@@ -36,34 +36,43 @@ DEFAULT_PTS = _CFG["visualization"]["wigner_points"]
 set_plot_style()
 alpha = DEFAULT_ALPHA
 kappa = _CFG["environment"]["kappa"]
+gamma = _CFG["environment"]["gamma"]
 psi0 = cat_state(alpha, N_CUT, parity=DEFAULT_PARITY)
+deph_op = dephasing_op(gamma, N_CUT)
 
 H = qt.qzero(N_CUT)
-times = np.array([0.0, 0.02, 0.05, 0.2])
+times = np.array([0.0, 0.2, 1.0, 3.0, 6.0])
 res = qt.mesolve(H, psi0, times, [loss_op(kappa, N_CUT)])
+res_deph = qt.mesolve(H, psi0, times, [deph_op])
 
-fig, axes = plt.subplots(1, len(times), figsize=(14, 4.2))
-for ax, t, state in zip(axes, times, res.states):
-    plot_wigner(state, ax=ax, title=rf"$\kappa t = {t:.2f}$")
+fig = plt.figure(figsize=(22, 8.5), constrained_layout=True)
+subfigs = fig.subfigures(2, 1, hspace=0.05)
 
-fig.suptitle(rf"Wigner function of an {DEFAULT_PARITY} cat state under photon loss ($\alpha$ = {alpha:.2f})")
-fig.tight_layout()
+labels = ["Photon loss", "Pure dephasing"]
+all_res = [res, res_deph]
+
+for r, (sf, lab, rr) in enumerate(zip(subfigs, labels, all_res)):
+    axs = sf.subplots(1, len(times), sharex=True, sharey=True)
+    sf.suptitle(lab, fontsize=16, fontweight="bold")
+
+    for ax, t, state in zip(axs, times, rr.states):
+        plot_wigner(
+            state, ax=ax, lim=DEFAULT_LIM, n=DEFAULT_PTS,
+            title=rf"$\kappa t = {kappa * t:.2f}$", vmax=1 / np.pi,
+        )
+        if r == 1:
+            ax.set_xlabel(r"$x$ quadrature", fontsize=13)
+    axs[0].set_ylabel(r"$p$ quadrature", fontsize=13)
+
+fig.suptitle(
+    rf"Wigner evolution of an {DEFAULT_PARITY} cat state "
+    rf"($\alpha={alpha:.2f}$, $\kappa={kappa:g}$, $\gamma={gamma:g}$)",
+    fontsize=20,
+)
+
 out = pathlib.Path(__file__).resolve().parents[1] / "results/figures/fig01_cat_wigner.png"
-fig.savefig(out, dpi=200,bbox_inches="tight")
-
-def plot_cat_wigner():
-    alphas = np.linspace(0, 5, 5)
-
-    fig, axes = plt.subplots(1, len(alphas), figsize=(14, 3.6))
-    for ax, alpha in zip(axes, alphas):
-        cat = cat_state(alpha, N_CUT, parity=DEFAULT_PARITY)
-        wig = qt.wigner(cat, np.linspace(-5, 5, DEFAULT_PTS), np.linspace(-5, 5, DEFAULT_PTS))
-        ax.contourf(np.linspace(-5, 5, DEFAULT_PTS), np.linspace(-5, 5, DEFAULT_PTS), wig, 100)
-        ax.set_title(rf"$\alpha = {alpha:.1f}$")
-    fig.tight_layout()
-
-    plt.title(rf"Wigner function of an {DEFAULT_PARITY} cat state ")
-    plt.savefig("results/figures/single_mode_state.png")
+out.parent.mkdir(parents=True, exist_ok=True)
+fig.savefig(out, dpi=200, bbox_inches="tight")
 
 def plot_coherent_wigner(alpha=DEFAULT_ALPHA, lim=np.sqrt(2) * abs(alpha) + 3, n_pts=300):
     coh = coherent_state(alpha, N_CUT)
@@ -248,9 +257,9 @@ def plot_wigner_3d_alphas(azim=-75, parity=DEFAULT_PARITY):
             ax=ax,
             show_cbar=False
         )
-        ax.set_title(rf"$\alpha$ = {alpha:.1f} (Separation d = {2*alpha:.1f})", fontsize=12, pad=2)
+        ax.set_title(rf"$\alpha$ = {alpha:.1f} (d = {2*alpha:.1f})", fontsize=18, pad=2)
     
-    fig.suptitle(rf"Evolution of an {parity} Cat State 3D Wigner Wave vs Amplitude $\alpha$", fontsize=15, y=0.97)
+    fig.suptitle(rf"Wigner function of an {parity} Cat State for different values of $\alpha$", fontsize=23, y=0.97)
     fig.tight_layout(rect=[0, 0, 1, 0.93])
     out = pathlib.Path(__file__).resolve().parents[1] / "results/figures/wigner_3d_alphas.png"
     fig.savefig(out, dpi=200)
@@ -295,12 +304,12 @@ def plot_coherent_wigner_3d(alpha=DEFAULT_ALPHA, lim=None, n_pts=200):
 
     ax.set_zlim(z_floor, 0.35)
     ax.view_init(elev=28, azim=-60)
-    ax.set_xlabel(r"$x$", labelpad=8, fontsize=13)
-    ax.set_ylabel(r"$p$", labelpad=8, fontsize=13)
-    ax.set_zlabel(r"$W(x,p)$", labelpad=8, fontsize=13)
+    ax.set_xlabel(r"$x$", labelpad=8, fontsize=20)
+    ax.set_ylabel(r"$p$", labelpad=8, fontsize=20)
+    ax.set_zlabel(r"$W(x,p)$", labelpad=8, fontsize=20)
     ax.set_title(
-        rf"Coherent-state Wigner function ($\alpha={alpha}$)",
-        fontsize=15,
+        rf"Coherent state Wigner function ($\alpha={alpha}$)",
+        fontsize=23,
         y=1.05,
     )
 

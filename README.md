@@ -1,54 +1,63 @@
-# Decoherence of Schrödinger Cat States via the Monte Carlo Wavefunction Method
+# Simulating Decoherence of Schrödinger Cat States via the Quantum Monte Carlo Wavefunction
 
-Numerical Physics project — Anna Iranzo & Andriana Misailidi.
+**Numerical Physics Project**  
+Anna Iranzo · Andriana Misailidi
 
-We simulate the decoherence of cat states |α⟩ ± |−α⟩ in a single bosonic
-cavity mode under photon loss and pure dephasing, using `qutip.mcsolve`
-(Monte Carlo Wavefunction, MCWF) and validating against `qutip.mesolve`
-(exact Lindblad master equation).
+## About the project
+
+We simulate the decoherence of Schrödinger cat states in a single bosonic
+cavity mode under **photon loss** and **pure dephasing**, using the
+Monte Carlo Wavefunction (MCWF) method and comparing it to the exact Lindblad master equation.
+
+## Our numerical methods
+We implemented the **Monte Carlo Wavefunction (MCWF) method** ourselves. Our code propagates individual quantum trajectories, samples stochastic quantum jumps, and averages over trajectories to estimate the density matrix and observables.
+
+For comparison, we also implemented a **fourth-order Runge–Kutta solver for the Lindblad master equation**. We use it as a reference to examine the accuracy and convergence of the MCWF simulations.
+
+QuTiP is used for quantum-state representation in some parts of the project; the MCWF and Lindblad solvers are implemented in this repository.
+
+## Repository structre
+
+| Path | Contents |
+|---|---|
+| [`src/`](src/) | Simulation code: MCWF, Lindblad evolution, Schrödinger evolution, operators, cat states, plotting, and configuration |
+| [`scripts/`](scripts/) | Scripts used to generate figures and run analyses |
+| [`results/figures/`](results/figures/) | Generated plots and visualisations |
+| [`notebooks/`](notebooks/) | Exploratory Jupyter notebooks |
+| [`tests/`](tests/) | Automated tests for the implementation |
+| [`report/`](report/) | LaTeX source for the report |
+| [`slides/`](slides/) | Presentation source files |
+| [`docs/`](docs/) | Project notes and documentation |
+| [`references/`](references/) | Bibliography |
 
 ## Installation
+
+The project uses Python 3.11 and the dependencies listed in [`environment.yml`](environment.yml). Create and activate the Conda environment from the repository root:
 
 ```bash
 conda env create -f environment.yml
 conda activate mcwf-cat
 ```
 
-Alternatively: `pip install qutip matplotlib pytest`.
-
-## Reproducing the figures
+## Running the project
+The scripts are designed to be run from the repository root. To run the combined workflow:
 
 ```bash
-python scripts/fig01_cat_wigner.py      # initial cat state and evolution under photon loss
+python python src/run_scripts.py  
 ```
 
-Each figure has its own script; outputs are saved to `results/figures/`.
+Individual analyses can also be run seperately. For instance: 
 
-## Repository structure
+```bash
+python scripts/fig03_mcwf_decoherence.py
+```
 
-- `src/`: reusable code (states, validation, analysis, plotting)
-- `scripts/`: one script per figure in the report
-- `notebooks/`: exploration (not the "official" code)
-- `tests/`: pytest tests
-- `report/`, `slides/`: report and presentation
-- `docs/`: proposal and working notes
+## Running the tests
 
-## Project plan (5 weeks)
+From the repository root:
 
-1. Environment, cat state, `mesolve`, first Wigner function
-2. `mcsolve` + validation against `mesolve` and analytics; convergence in M
-3. Sweep in α and fit of the decoherence time τ_D ∝ 1/d²
-4. Pure dephasing comparison, Wigner animations
-5. Report and presentation
+```bash
+pytest
+```
 
-## Workflow
 
-`main` is always working. One branch per task (`feature/...`), merged via
-pull request reviewed by the other person. Tasks tracked in Issues / Project board.
-
-## References
-
-1. J. Dalibard, Y. Castin, K. Mølmer, Phys. Rev. Lett. 68, 580 (1992).
-2. M. B. Plenio, P. L. Knight, Rev. Mod. Phys. 70, 101 (1998).
-3. M. Brune et al., Phys. Rev. Lett. 77, 4887 (1996).
-4. H. J. Carmichael, *An Open Systems Approach to Quantum Optics*, Springer (1993).

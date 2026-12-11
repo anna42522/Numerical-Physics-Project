@@ -208,11 +208,9 @@ def Traj_dependence():
     fig.legend(
         loc="upper center",
         bbox_to_anchor=(0.5, 0.97),
-        ncol=4,
-        fontsize=9,
-        frameon=True,
-        columnspacing=1.2,
-        handletextpad=0.5
+        ncol=8,
+        fontsize=13,
+        frameon=False
     )
 
     # Panel labels
