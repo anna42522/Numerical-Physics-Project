@@ -21,7 +21,7 @@ simulation:
   dt: 0.002
   random_seed: 42
   seed_list: [1, 10, 42, 123, 2026]
-  n_traj_list: [100, 1000,1500, 2000, 3000]
+  n_traj_list: [100, 1000, 1500, 2000, 3000]
   convergence:
     N_cut: 12
     alpha: 1.2

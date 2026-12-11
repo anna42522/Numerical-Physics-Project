@@ -183,14 +183,14 @@ def scaling():
         )
 
     ax1.axhline(1.0 / np.e, color=COLORS["secondary"], ls="--", lw=1.1, alpha=0.75, label=r"$1/e$ threshold")
-    ax1.set_xlabel(r"Dimensionless time $\kappa t$", fontsize=11)
-    ax1.set_ylabel(r"Parity $\langle\hat{\Pi}(t)\rangle$", fontsize=11)
-    ax1.set_title(r"(a) Parity Collapse Dynamics", fontsize=12, pad=10)
+    ax1.set_xlabel(r"$\kappa t$", fontsize=13)
+    ax1.set_ylabel(r"$\langle\hat{\Pi}(t)\rangle$", fontsize=13)
+    ax1.set_title(r"(a) Parity Collapse Dynamics", fontsize=14, pad=10)
     ax1.set_ylim(-0.04, 1.05)
     
     ax1.set_xlim(0.0, 0.5)
     ax1.grid(True, alpha=0.25)
-    ax1.legend(loc="upper right", fontsize=8.5, ncol=2)
+    ax1.legend(loc="upper right", fontsize=9.5, ncol=2)
 
     # Panel (b): Dimensionless decoherence time kappa * tau_dec vs |alpha|
     alpha_fine = np.linspace(alphas[0], alphas[-1], 200)
@@ -229,11 +229,11 @@ def scaling():
     )
 
 
-    ax2.set_xlabel(r"Cat amplitude $|\alpha|$", fontsize=11)
-    ax2.set_ylabel(r"Dimensionless decoherence time $\kappa\tau_{\mathrm{dec}}$", fontsize=11)
-    ax2.set_title(r"(b) Decoherence Time Scaling", fontsize=12, pad=10)
+    ax2.set_xlabel(r"$|\alpha|$", fontsize=13)
+    ax2.set_ylabel(r"$\kappa\tau_{\mathrm{dec}}$", fontsize=13)
+    ax2.set_title(r"(b) Decoherence Time Scaling", fontsize=14, pad=10)
     ax2.grid(True, which="both", alpha=0.25)
-    ax2.legend(loc="lower left", fontsize=8.5)
+    ax2.legend(loc="lower left", fontsize=9.5)
 
     out_path = pathlib.Path(__file__).resolve().parents[1] / "results/figures/fig04_brune_scaling.png"
     out_path.parent.mkdir(parents=True, exist_ok=True)

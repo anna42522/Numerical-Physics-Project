@@ -7,6 +7,9 @@ from src.hamiltonian import create_H0, create_Heff
 from src.cat_states import cat_state
 from src.mcwf import mcwf_trajectory
 
+from src.lindblad import RK4_solver
+from src.mcwf import mcwf_solver
+
 """Check that every state in a trajectory is normalized when there are 
     jumps no jumps"""
 @pytest.mark.week2
@@ -92,4 +95,43 @@ def test_photon_loss_flips_cat_state_parity():
         
         assert np.isclose(parity_after, expected_parity, atol=1e-8)
 
-    
+
+def test_mcwf_ensemble_matches_lindblad():
+    ncut = 12
+    alpha = 1.0
+    kappa = 0.3
+    n_traj = 1000
+    times = np.linspace(0.0, 0.5, 51)
+
+    a, _, n_op, parity_op = create_operators(ncut)
+    psi0 = cat_state(alpha=alpha, Ncut=ncut, parity="even").full().ravel()
+    rho0 = np.outer(psi0, psi0.conj())
+
+    loss_op = np.sqrt(kappa) * a
+    H0 = create_H0(Ncut=ncut, omega=0.0)
+    Heff = create_Heff(H0, [loss_op])
+
+    # Deterministic reference: Lindblad master equation, parity and mean photon number
+    rho_lindblad = RK4_solver(H0, [loss_op], rho0, times)
+    n_lindblad = np.array([np.trace(rho @ n_op).real for rho in rho_lindblad])
+    parity_lindblad = np.array(
+        [np.trace(rho @ parity_op).real for rho in rho_lindblad]
+    )
+
+    # MCWF evolution averaged over many trajectories, parity and mean photon number
+    rho_mcwf, _, n_mcwf, parity_mcwf = mcwf_solver(
+        Heff=Heff,
+        jump_ops=[loss_op],
+        psi0=psi0,
+        times=times,
+        observables=[n_op, parity_op],
+        N_traj=n_traj,
+        seed=123,
+    )
+
+    np.testing.assert_allclose(n_mcwf, n_lindblad, atol=0.01, rtol=0.0)
+    np.testing.assert_allclose(parity_mcwf, parity_lindblad, atol=0.08, rtol=0.0)
+
+    for rho in rho_mcwf:
+        np.testing.assert_allclose(np.trace(rho), 1.0, atol=1e-10)
+        np.testing.assert_allclose(rho, rho.conj().T, atol=1e-10)
