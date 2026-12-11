@@ -223,7 +223,7 @@ def plot_wigner_3d_wave(alpha=DEFAULT_ALPHA, parity=DEFAULT_PARITY, N=N_CUT, lim
         #              "\n"
         #              r"[Left: $-\alpha$ Peak, Right: $+\alpha$ Peak, Center: Quantum Ripples below $W=0$ plane]",
         #              fontsize=12, pad=15)
-        ax.set_title(rf"Wigner function of an {parity} cat state ($\alpha={alpha}$)", fontsize=15, y=1.05)
+        ax.set_title(rf"Wigner function of an {parity} cat state ($\alpha={alpha}$)", fontsize=20, y=1.05)
         if show_cbar:
             cbar = fig.colorbar(surf, ax=ax, shrink=0.55, aspect=14, pad=0.08)
             cbar.set_label(r"$W(x, p)$", rotation=270, labelpad=15)
@@ -323,7 +323,7 @@ def plot_coherent_wigner_3d(alpha=DEFAULT_ALPHA, lim=None, n_pts=200):
 
 
 if __name__=="__main__":
-    plot_wigner_3d_alphas()
-    plot_wigner_3d_wave(alpha=4, parity=DEFAULT_PARITY, N=N_CUT, lim=5.0, n_pts=200, elev=28, azim=-60)
-    plot_coherent_wigner()
-    plot_coherent_wigner_3d()
+   # plot_wigner_3d_alphas()
+    plot_wigner_3d_wave(alpha=1.25, parity=DEFAULT_PARITY, N=N_CUT, lim=5.0, n_pts=200, elev=28, azim=-60)
+  #  plot_coherent_wigner()
+   # plot_coherent_wigner_3d()

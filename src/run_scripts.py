@@ -9,6 +9,7 @@ from scripts.fig04_alpha_scaling import scaling
 from scripts.fig05_mcwf_decoherence_seed_dependence import seed_dependence
 from scripts.fig06_mcwf_decoherence_Ntraj_dependence import Traj_dependence
 from scripts.fig07_mcwf_advantages import mcwf_advantages
+from scripts.fig08_macroscopic_cat_benchmark import macroscopic_cat_benchmark
 from mcwf import process
 init(autoreset=True)
 if __name__=="__main__":
@@ -51,6 +52,13 @@ if __name__=="__main__":
 
     print("                                            FIG. 7")
     print("---------------------------------------------------------------------------------------------")
-    print(Fore.RED + '- Runnign MCWF advantage - Will produce figures showing Lindblad vs MCWF on time and memory complexity and the evolution of parit across time')
+    print(Fore.RED + '- Runnign MCWF advantage - Will produce figures showing Lindblad vs MCWF on time and memory usage based on the actual simulations')
+    macroscopic_cat_benchmark()
+
+
+    print("                                            FIG. 8")
+    print("---------------------------------------------------------------------------------------------")
+    print(Fore.RED + '- Runnign MCWF advantage for macroscopitcs states- Will produce figures showing Lindblad vs MCWF on time and memory complexity and the evolution of parit across time')
+
     
     mcwf_advantages()

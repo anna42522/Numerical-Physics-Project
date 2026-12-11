@@ -142,12 +142,12 @@ def mcwf_advantages():
     ax1.axvline(kappa * tau_dec, color=COLORS["reference"], ls="-.", lw=1.3, alpha=0.9,
                 label=rf"$\kappa\tau_{{\mathrm{{dec}}}} = {kappa * tau_dec:.3f}$")
 
-    ax1.set_title("(a) Single-Photon Parity Jumps", pad=10)
-    ax1.set_xlabel(r"Dimensionless time $\kappa t$", fontsize=11)
-    ax1.set_ylabel(r"Parity $\langle \hat{\Pi}(t) \rangle$", fontsize=11)
+    ax1.set_title("(a) Single-Photon Parity Jumps", pad=10, fontsize=14)
+    ax1.set_xlabel(r"Dimensionless time $\kappa t$", fontsize=13)
+    ax1.set_ylabel(r"Parity $\langle \hat{\Pi}(t) \rangle$", fontsize=13)
     ax1.set_ylim(-1.15, 1.15)
     ax1.grid(True, alpha=0.25)
-    ax1.legend(loc="lower left", fontsize=8)
+    ax1.legend(loc="lower left", fontsize=9.5)
 
     # Panel (b): Runtime crossover vs N_cut
     ax2 = axes[1]
@@ -162,11 +162,11 @@ def mcwf_advantages():
     ax2.loglog(dims, ref_n3, ":", color=COLORS["exact"], alpha=0.65, lw=1.4, label=r"Cubic slope $\propto N_{\mathrm{cut}}^3$")
     ax2.loglog(dims, ref_n2, "--", color=COLORS["mcwf"], alpha=0.65, lw=1.4, label=r"Quadratic slope $\propto N_{\mathrm{cut}}^2$")
 
-    ax2.set_title(r"(b) CPU Runtime Crossover vs $N_{\mathrm{cut}}$", pad=10)
-    ax2.set_xlabel(r"Hilbert-space cutoff dimension $N_{\mathrm{cut}}$", fontsize=11)
-    ax2.set_ylabel("Execution time [s]", fontsize=11)
+    ax2.set_title(r"(b) CPU Runtime Crossover vs $N_{\mathrm{cut}}$", pad=10, fontsize=14)
+    ax2.set_xlabel(r"Hilbert-space cutoff dimension $N_{\mathrm{cut}}$", fontsize=13)
+    ax2.set_ylabel("Execution time [s]", fontsize=13)
     ax2.grid(True, which="both", alpha=0.25)
-    ax2.legend(loc="upper left", fontsize=8)
+    ax2.legend(loc="upper left", fontsize=9.5)
 
     # Panel (c): State memory scaling O(N_cut) vs O(N_cut^2)
     ax3 = axes[2]
@@ -175,11 +175,11 @@ def mcwf_advantages():
     ax3.loglog(dims, mem_vec_kb, "s-", color=COLORS["mcwf"], lw=2.0, markersize=6.5,
                label=r"MCWF State Vector $|\psi\rangle$ ($N_{\mathrm{cut}} \times 1$) [$\mathcal{O}(N_{\mathrm{cut}})$]")
 
-    ax3.set_title(r"(c) Quantum State Memory Footprint", pad=10)
-    ax3.set_xlabel(r"Hilbert-space cutoff dimension $N_{\mathrm{cut}}$", fontsize=11)
-    ax3.set_ylabel("Memory per state [KB]", fontsize=11)
+    ax3.set_title(r"(c) Quantum State Memory Footprint", pad=10, fontsize=14)
+    ax3.set_xlabel(r"Hilbert-space cutoff dimension $N_{\mathrm{cut}}$", fontsize=13)
+    ax3.set_ylabel("Memory per state [KB]", fontsize=13)
     ax3.grid(True, which="both", alpha=0.25)
-    ax3.legend(loc="upper left", fontsize=8)
+    ax3.legend(loc="upper left", fontsize=9.5)
 
 
 

@@ -127,7 +127,7 @@ def scaling():
         H0 = create_H0(Ncut, omega=omega)
         Heff = create_Heff(H0, [loss_op])
 
-        t_max = min(1.0, max(0.2, 4.0 / (2.0 * kappa * alpha**2)))
+        t_max = min(1.0, max(0.2, 4.0 / (2.0 * alpha**2)))
         times_mc = np.linspace(0.0, t_max, 251)
 
         taus_for_alpha = []
@@ -196,7 +196,7 @@ def scaling():
     alpha_fine = np.linspace(alphas[0], alphas[-1], 200)
     ax2.loglog(
         alpha_fine,
-        1.0 / (2.0 * alpha_fine**2),
+        1.0 / (2.0 * kappa * alpha_fine**2),
         "k--",
         lw=2.0,
         label=r"Theory: $\kappa\tau_{\mathrm{dec}} = \frac{1}{2|\alpha|^2}$",

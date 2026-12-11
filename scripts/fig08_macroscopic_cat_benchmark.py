@@ -1,7 +1,7 @@
-"""Fig. 8: Macroscopic Schrödinger cat decoherence benchmark (alpha = 25, <n> = 625, N_cut = 800).
+"""Fig. 8: Macroscopic Schrödinger cat decoherence benchmark (alpha = 25, <n> = 625, N_cut = 900).
 
-Demonstrates a real, physically large cat state where Lindblad RK4 (800x800 dense density matrix)
-becomes slow and memory-heavy, while MCWF (compute_rho=False, 1D state vector of length 800)
+Demonstrates a real, physically large cat state where Lindblad RK4 (900x900 dense density matrix)
+becomes slow and memory-heavy, while MCWF (compute_rho=False, 1D state vector of length 900)
 reproduces the exact parity collapse in a fraction of the runtime and memory.
 """
 import pathlib
@@ -56,6 +56,7 @@ def macroscopic_cat_benchmark():
         f"Running macroscopic cat benchmark: alpha={alpha} (<n>={alpha**2:.0f}), "
         f"N_cut={N_cut}, steps={n_steps}..."
     )
+    print(f'Nct: {N_cut}, Ntaj: {N_traj}')
 
     # 1. MCWF (compute_rho=False: O(N_cut) state memory, linear observables directly from |psi>)
     t0 = time.perf_counter()
@@ -83,17 +84,16 @@ def macroscopic_cat_benchmark():
     mem_state_lind_mb = rho0.nbytes / (1024**2)          # single rho matrix in MB
     mem_state_mcwf_mb = psi0.nbytes / (1024**2)          # single psi vector in MB
     mem_hist_lind_mb = rho_lind.nbytes / (1024**2)       # full rho_history in MB
-    mem_hist_mcwf_mb = (psi0.nbytes + 2 * parity_mcwf.nbytes) / (1024**2)
+    mem_hist_mcwf_mb = (n_steps * psi0.nbytes + 2 * parity_mcwf.nbytes) / (1024**2)
 
     print(
         f"  Speedup: {speedup:.1f}x faster | "
         f"State memory: {mem_state_lind_mb:.2f} MB vs {psi0.nbytes / 1024:.1f} KB "
-        f"| Full history: {mem_hist_lind_mb:.1f} MB vs {mem_hist_mcwf_mb * 1024:.1f} KB"
+        f"| Full history: {mem_hist_lind_mb:.1f} MB vs {mem_hist_mcwf_mb * 1024:.0f} KB"
     )
 
-    # --- Build 3-panel publication figure ---
     fig, axes = plt.subplots(
-        1, 3, figsize=(15.5, 4.6), dpi=180, gridspec_kw={"width_ratios": [1.55, 1.0, 1.0]}
+        1, 3, figsize=(15.5, 5), dpi=180, gridspec_kw={"width_ratios": [1.55, 1.0, 1.0]}
     )
     fig.subplots_adjust(wspace=0.32, left=0.06, right=0.97, top=0.86, bottom=0.15)
 
@@ -104,20 +104,18 @@ def macroscopic_cat_benchmark():
              label=rf"Lindblad RK4 (${N_cut}\times{N_cut}$)")
     ax1.plot(t_over_tau, parity_mcwf, "o", color=COLORS["mcwf"], markersize=3.8, alpha=0.9,
              label=rf"MCWF ($N_{{\mathrm{{traj}}}}={N_traj}$, no $\rho$)")
-    ax1.axvline(1.0, color=COLORS["secondary"], ls=":", lw=1.1, alpha=0.8)
-    ax1.axhline(1.0 / np.e, color=COLORS["secondary"], ls=":", lw=1.1, alpha=0.8)
 
-    ax1.set_title(rf"(a) Macroscopic Cat ($\alpha={alpha:.0f}$, $\langle\hat{{n}}\rangle={alpha**2:.0f}$, $N_{{\mathrm{{cut}}}}={N_cut}$)", pad=10)
-    ax1.set_xlabel(r"Normalized time $t / \tau_{\mathrm{dec}}$", fontsize=11)
-    ax1.set_ylabel(r"Parity $\langle\hat{\Pi}(t)\rangle$", fontsize=11)
+    ax1.set_title(rf"(a) Macroscopic Cat ($\alpha={alpha:.0f}$, $\langle\hat{{n}}\rangle={alpha**2:.0f}$, $N_{{\mathrm{{cut}}}}={N_cut}$)", pad=10, fontsize=14)
+    ax1.set_xlabel(r"Normalized time $t / \tau_{\mathrm{dec}}$", fontsize=13)
+    ax1.set_ylabel(r"Parity $\langle\hat{\Pi}(t)\rangle$", fontsize=13)
     ax1.set_ylim(-0.08, 1.06)
     ax1.set_xlim(0.0, 3.0)
     ax1.grid(True, alpha=0.25)
-    ax1.legend(loc="upper right", fontsize=8.5)
+    ax1.legend(loc="upper right", fontsize=9.5)
 
     # Panel (b): Wall-clock runtime comparison
     ax2 = axes[1]
-    labels = ["Lindblad\n(RK4)", f"MCWF\n($N_{{traj}}={N_traj}$)"]
+    labels = ["Lindblad\n(RK4)", rf"MCWF" "\n" rf"($N_{{\mathrm{{traj}}}}={N_traj}$)"]
     runtimes = [t_lind, t_mcwf]
     bars_t = ax2.bar(labels, runtimes, color=[COLORS["exact"], COLORS["mcwf"]], width=0.52, edgecolor="#333333", lw=0.8)
     for bar, val in zip(bars_t, runtimes):
@@ -127,19 +125,19 @@ def macroscopic_cat_benchmark():
             f"{val:.2f} s",
             ha="center",
             va="bottom",
-            fontsize=10,
+            fontsize=13,
         )
     ax2.annotate(
         f"{speedup:.1f}x faster",
         xy=(1.0, t_mcwf + 0.15 * max(runtimes)),
         xytext=(0.72, 0.72 * max(runtimes)),
         ha="center",
-        fontsize=10,
+        fontsize=13,
         color=COLORS["mcwf"],
         arrowprops=dict(arrowstyle="->", color=COLORS["mcwf"], lw=1.3),
     )
-    ax2.set_title("(b) Execution Time", pad=10)
-    ax2.set_ylabel("Wall-clock runtime [s]", fontsize=11)
+    ax2.set_title("(b) Execution Time", pad=10, fontsize=14)
+    ax2.set_ylabel("Runitime [s]", fontsize=13)
     ax2.set_ylim(0, max(runtimes) * 1.22)
     ax2.grid(True, axis="y", alpha=0.25)
 
@@ -169,17 +167,17 @@ def macroscopic_cat_benchmark():
     ax3.set_yscale("log")
     ax3.set_xticks(x)
     ax3.set_xticklabels(["Lindblad\n($\\rho$ matrix)", "MCWF\n($|\\psi\\rangle$ vector)"])
-    ax3.set_title("(c) Memory Footprint (Log Scale)", pad=10)
-    ax3.set_ylabel("Memory [MB]", fontsize=11)
+    ax3.set_title("(c) State Memory Footprint (Log Scale)", pad=10, fontsize=14)
+    ax3.set_ylabel("Memory [MB]", fontsize=13)
     ax3.set_ylim(5e-3, mem_hist_lind_mb * 4.5)
-    ax3.grid(True, axis="y", which="both", alpha=0.25)
+    ax3.grid(True, axis="y", which="major", alpha=0.25)
 
     # Annotate bar values cleanly
     val_labels = [
         (bars_single[0], f"{mem_state_lind_mb:.1f} MB"),
         (bars_hist[0], f"{mem_hist_lind_mb:.0f} MB"),
         (bars_single[1], f"{psi0.nbytes / 1024:.1f} KB"),
-        (bars_hist[1], f"{mem_hist_mcwf_mb * 1024:.1f} KB"),
+        (bars_hist[1], f"{mem_hist_mcwf_mb * 1024:.0f} KB"),
     ]
     for bar, txt in val_labels:
         ax3.text(
@@ -188,13 +186,13 @@ def macroscopic_cat_benchmark():
             txt,
             ha="center",
             va="bottom",
-            fontsize=8.2,
+            fontsize=9.5,
         )
     legend_handles = [
         Patch(facecolor="#888888", alpha=0.5, edgecolor="#333333", lw=0.8, label="Single state"),
         Patch(facecolor="#555555", edgecolor="#333333", lw=0.8, label=f"Full history ({n_steps} steps)"),
     ]
-    ax3.legend(handles=legend_handles, loc="upper right", fontsize=8)
+    ax3.legend(handles=legend_handles, loc="upper right", fontsize=8.5)
 
     out = pathlib.Path(__file__).resolve().parents[1] / "results/figures/fig08_macroscopic_cat_benchmark.png"
     out.parent.mkdir(parents=True, exist_ok=True)
