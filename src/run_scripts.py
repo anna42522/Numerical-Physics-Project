@@ -5,7 +5,7 @@ from colorama import Fore, Back, Style, init
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from scripts.fig02_lindblad_decoherence import lindblad_stats
 from scripts.fig03_mcwf_decoherence import mcwf_stats
-from scripts.fig04_brune_scaling import scaling
+from scripts.fig04_alpha_scaling import scaling
 from scripts.fig05_mcwf_decoherence_seed_dependence import seed_dependence
 from scripts.fig06_mcwf_decoherence_Ntraj_dependence import Traj_dependence
 from scripts.fig07_mcwf_advantages import mcwf_advantages

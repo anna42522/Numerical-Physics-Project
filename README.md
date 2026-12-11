@@ -7,7 +7,7 @@ Anna Iranzo · Andriana Misailidi
 
 We simulate the decoherence of Schrödinger cat states in a single bosonic
 cavity mode under **photon loss** and **pure dephasing**, using the
-Monte Carlo Wavefunction (MCWF) method and comparing it to the exact Lindblad master equation.
+Monte Carlo Wavefunction (MCWF) method and comparing it to the Lindblad master equation solution.
 
 ## Our numerical methods
 We implemented the **Monte Carlo Wavefunction (MCWF) method** ourselves. Our code propagates individual quantum trajectories, samples stochastic quantum jumps, and averages over trajectories to estimate the density matrix and observables.
@@ -16,7 +16,7 @@ For comparison, we also implemented a **fourth-order Runge–Kutta solver for th
 
 QuTiP is used for quantum-state representation in some parts of the project; the MCWF and Lindblad solvers are implemented in this repository.
 
-## Repository structre
+## Repository structure
 
 | Path | Contents |
 |---|---|
@@ -25,9 +25,6 @@ QuTiP is used for quantum-state representation in some parts of the project; the
 | [`results/figures/`](results/figures/) | Generated plots and visualisations |
 | [`notebooks/`](notebooks/) | Exploratory Jupyter notebooks |
 | [`tests/`](tests/) | Automated tests for the implementation |
-| [`report/`](report/) | LaTeX source for the report |
-| [`slides/`](slides/) | Presentation source files |
-| [`docs/`](docs/) | Project notes and documentation |
 | [`references/`](references/) | Bibliography |
 
 ## Installation
@@ -39,14 +36,18 @@ conda env create -f environment.yml
 conda activate mcwf-cat
 ```
 
+## Configuration
+
+Simulation parameters such as the cat-state amplitude, dissipation rates, and number of trajectories are defined in [`config.yaml`](config.yaml).
+
 ## Running the project
 The scripts are designed to be run from the repository root. To run the combined workflow:
 
 ```bash
-python python src/run_scripts.py  
+python src/run_scripts.py  
 ```
 
-Individual analyses can also be run seperately. For instance: 
+Individual analyses can also be run separately. For instance: 
 
 ```bash
 python scripts/fig03_mcwf_decoherence.py

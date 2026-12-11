@@ -235,7 +235,7 @@ def scaling():
     ax2.grid(True, which="both", alpha=0.25)
     ax2.legend(loc="lower left", fontsize=9.5)
 
-    out_path = pathlib.Path(__file__).resolve().parents[1] / "results/figures/fig04_brune_scaling.png"
+    out_path = pathlib.Path(__file__).resolve().parents[1] / "results/figures/fig04_alpha_scaling.png"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, dpi=180, bbox_inches="tight")
     plt.close(fig)

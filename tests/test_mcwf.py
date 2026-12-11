@@ -95,7 +95,7 @@ def test_photon_loss_flips_cat_state_parity():
         
         assert np.isclose(parity_after, expected_parity, atol=1e-8)
 
-
+@pytest.mark.validation
 def test_mcwf_ensemble_matches_lindblad():
     ncut = 12
     alpha = 1.0
