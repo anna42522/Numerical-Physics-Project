@@ -182,7 +182,6 @@ def scaling():
             label=r"MCWF ($\alpha=2.0$)",
         )
 
-    ax1.axhline(1.0 / np.e, color=COLORS["secondary"], ls="--", lw=1.1, alpha=0.75, label=r"$1/e$ threshold")
     ax1.set_xlabel(r"$\kappa t$", fontsize=13)
     ax1.set_ylabel(r"$\langle\hat{\Pi}(t)\rangle$", fontsize=13)
     ax1.set_title(r"(a) Parity Collapse Dynamics", fontsize=14, pad=10)
