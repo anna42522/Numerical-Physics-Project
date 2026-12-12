@@ -46,6 +46,8 @@ The scripts are designed to be run from the repository root. To run the combined
 ```bash
 python src/run_scripts.py  
 ```
+This command will create and save the resulting figures in the "results/figures/" folder. 
+
 
 Individual analyses can also be run separately. For instance: 
 
